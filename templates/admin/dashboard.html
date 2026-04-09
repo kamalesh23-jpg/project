@@ -1,0 +1,141 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin Dashboard - FreshCart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Admin Dashboard</h1>
+    
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Orders</h5>
+                            <h2>{{ total_orders }}</h2>
+                        </div>
+                        <i class="fas fa-shopping-cart fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Users</h5>
+                            <h2>{{ total_users }}</h2>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Products</h5>
+                            <h2>{{ total_products }}</h2>
+                        </div>
+                        <i class="fas fa-box fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Revenue</h5>
+                            <h2>₹{{ "{:,.0f}".format(total_revenue) }}</h2>
+                        </div>
+                        <i class="fas fa-rupee-sign fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <a href="{{ url_for('admin_products') }}" class="btn btn-primary w-100 h-100 d-flex flex-column justify-content-center align-items-center">
+                <i class="fas fa-plus-circle fa-2x mb-2"></i>
+                <span>Add Product</span>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('admin_orders') }}" class="btn btn-success w-100 h-100 d-flex flex-column justify-content-center align-items-center">
+                <i class="fas fa-list fa-2x mb-2"></i>
+                <span>View Orders</span>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('admin_coupons') }}" class="btn btn-info w-100 h-100 d-flex flex-column justify-content-center align-items-center">
+                <i class="fas fa-ticket-alt fa-2x mb-2"></i>
+                <span>Manage Coupons</span>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('products') }}" class="btn btn-secondary w-100 h-100 d-flex flex-column justify-content-center align-items-center">
+                <i class="fas fa-store fa-2x mb-2"></i>
+                <span>View Store</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Recent Orders</h4>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td>{{ order.user.username }}</td>
+                                    <td>₹{{ order.final_amount }}</td>
+                                    <td>
+                                        <span class="badge {% if order.status == 'Delivered' %}bg-success{% elif order.status == 'Pending' %}bg-warning{% elif order.status == 'Processing' %}bg-info{% else %}bg-danger{% endif %}">
+                                            {{ order.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ order.created_at.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        <a href="{{ url_for('admin_orders') }}" class="btn btn-sm btn-outline-primary">View</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

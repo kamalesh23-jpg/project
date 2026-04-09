@@ -1,0 +1,177 @@
+{% extends "layout.html" %}
+
+{% block title %}Create Subscription - FreshCart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Create Subscription</h1>
+    
+    <div class="row">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Subscription Items</h4>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Add products to your cart first, then create your subscription.
+                        <a href="{{ url_for('products') }}" class="btn btn-sm btn-primary ms-2">Browse Products</a>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product_id, quantity in session.get('cart', {}).items() %}
+                                {% set product = Product.query.get(int(product_id)) %}
+                                {% if product %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ product.image_url }}" alt="{{ product.name }}" style="width: 50px; height: 50px; object-fit: cover;" class="me-2 rounded">
+                                            <div>
+                                                <strong>{{ product.name }}</strong><br>
+                                                <small class="text-muted">{{ product.unit }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ quantity }}</td>
+                                    <td>₹{{ product.final_price }}</td>
+                                    <td>₹{{ (product.final_price * quantity) }}</td>
+                                </tr>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Subscription Form -->
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Subscription Details</h4>
+                    
+                    <form method="POST" action="{{ url_for('create_subscription') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Subscription Name</label>
+                            <input type="text" class="form-control" name="name" placeholder="e.g., My Weekly Groceries" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Plan Type</label>
+                            <select class="form-select" name="plan_type" required>
+                                <option value="">Select Plan</option>
+                                <option value="Daily">Daily Essentials (15% OFF)</option>
+                                <option value="Weekly">Weekly Grocery (12% OFF)</option>
+                                <option value="Monthly">Monthly Grocery (10% OFF)</option>
+                                <option value="Custom">Custom Subscription (10% OFF)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Delivery Frequency</label>
+                            <select class="form-select" name="frequency" required>
+                                <option value="">Select Frequency</option>
+                                <option value="Daily">Daily</option>
+                                <option value="Weekly">Weekly</option>
+                                <option value="Monthly">Monthly</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Preferred Delivery Time Slot</label>
+                            <select class="form-select" name="delivery_time_slot">
+                                <option value="">Select Time Slot</option>
+                                <option value="Morning (7AM - 10AM)">Morning (7AM - 10AM)</option>
+                                <option value="Mid-Morning (10AM - 1PM)">Mid-Morning (10AM - 1PM)</option>
+                                <option value="Afternoon (1PM - 4PM)">Afternoon (1PM - 4PM)</option>
+                                <option value="Evening (4PM - 7PM)">Evening (4PM - 7PM)</option>
+                                <option value="Night (7PM - 10PM)">Night (7PM - 10PM)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="alert alert-success">
+                            <i class="fas fa-tag"></i> You'll save <strong>10-15%</strong> on every subscription order!
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-check-circle"></i> Create Subscription
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Subscription Summary -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Subscription Summary</h4>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span>₹{{ cart_totals.subtotal }}</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>GST (5%)</span>
+                        <span>₹{{ cart_totals.gst }}</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery Charge</span>
+                        <span class="text-success">FREE</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>Subscription Discount (10%)</span>
+                        <span>-₹{{ (cart_totals.subtotal * 0.1) }}</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Total per Delivery</strong>
+                        <strong class="text-primary">₹{{ (cart_totals.total * 0.9) }}</strong>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> This amount will be charged automatically based on your delivery frequency.
+                    </div>
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-lock"></i> Secure payment processing
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Subscription Benefits -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-gift text-primary"></i> Benefits</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="fas fa-check text-success"></i> Save 10-15% on every order</li>
+                        <li class="mb-2"><i class="fas fa-check text-success"></i> Free delivery</li>
+                        <li class="mb-2"><i class="fas fa-check text-success"></i> Flexible scheduling</li>
+                        <li class="mb-2"><i class="fas fa-check text-success"></i> Pause anytime</li>
+                        <li><i class="fas fa-check text-success"></i> Cancel anytime</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

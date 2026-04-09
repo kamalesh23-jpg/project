@@ -1,0 +1,163 @@
+{% extends "layout.html" %}
+
+{% block title %}Products - FreshCart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1>Our Products</h1>
+            <p class="text-muted">Browse our wide range of fresh groceries</p>
+        </div>
+    </div>
+    
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Categories</h5>
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('products') }}" class="list-group-item list-group-item-action {% if not selected_category %}active{% endif %}">
+                            All Categories
+                        </a>
+                        {% for category in categories %}
+                        <a href="{{ url_for('products', category=category.id) }}" class="list-group-item list-group-item-action {% if selected_category == category.id %}active{% endif %}">
+                            {{ category.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-9">
+            <!-- Search and Sort -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="productSearch" placeholder="Search products..." value="{{ request.args.get('search', '') }}">
+                        <button class="btn btn-primary" onclick="searchProducts()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <select class="form-select" id="sortSelect" onchange="sortProducts()">
+                        <option value="">Sort by</option>
+                        <option value="price-low" {% if request.args.get('sort') == 'price-low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price-high" {% if request.args.get('sort') == 'price-high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="name" {% if request.args.get('sort') == 'name' %}selected{% endif %}>Name: A to Z</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            {% if products %}
+            <div class="row g-4" id="productsGrid">
+                {% for product in products %}
+                <div class="col-6 col-md-4 col-lg-4">
+                    <div class="card product-card">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-decoration-none">
+                            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="card-img-top">
+                        </a>
+                        <button class="wishlist-btn" onclick="addToWishlist({{ product.id }})">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <div class="card-body">
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-decoration-none text-dark">
+                                <h5>{{ product.name }}</h5>
+                            </a>
+                            <p class="text-muted small mb-2">{{ product.unit }}</p>
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="price">₹{{ product.final_price }}</span>
+                                {% if product.discount_price %}
+                                <span class="original-price">₹{{ product.price }}</span>
+                                <span class="discount">{{ ((product.price - product.discount_price) / product.price * 100)|int }}% OFF</span>
+                                {% endif %}
+                            </div>
+                            <div class="mb-2">
+                                <span class="stock-badge {% if product.stock == 0 %}stock-out{% elif product.stock < 10 %}stock-low{% else %}stock-in{% endif %}">
+                                    {{ product.stock_status }}
+                                </span>
+                                <span class="delivery-time ms-2">
+                                    <i class="fas fa-clock"></i> 30-90 mins
+                                </span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-primary btn-sm flex-grow-1">
+                                    <i class="fas fa-cart-plus"></i> Add
+                                </a>
+                                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+                <h4>No products found</h4>
+                <p class="text-muted">Try adjusting your search or filter criteria</p>
+                <a href="{{ url_for('products') }}" class="btn btn-primary">View All Products</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function searchProducts() {
+    const search = document.getElementById('productSearch').value;
+    const category = {{ selected_category or 'null' }};
+    const sort = document.getElementById('sortSelect').value;
+    
+    let url = '/products?';
+    if (search) url += `search=${encodeURIComponent(search)}`;
+    if (category) url += `&category=${category}`;
+    if (sort) url += `&sort=${sort}`;
+    
+    window.location.href = url;
+}
+
+function sortProducts() {
+    const sort = document.getElementById('sortSelect').value;
+    const search = document.getElementById('productSearch').value;
+    const category = {{ selected_category or 'null' }};
+    
+    let url = '/products?';
+    if (search) url += `search=${encodeURIComponent(search)}`;
+    if (category) url += `&category=${category}`;
+    if (sort) url += `&sort=${sort}`;
+    
+    window.location.href = url;
+}
+
+function addToWishlist(productId) {
+    {% if current_user.is_authenticated %}
+    fetch(`/add_to_wishlist/${productId}`)
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            }
+        });
+    {% else %}
+    window.location.href = '/login';
+    {% endif %}
+}
+
+// Enter key for search
+document.getElementById('productSearch').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchProducts();
+    }
+});
+</script>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

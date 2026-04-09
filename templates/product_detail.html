@@ -1,0 +1,173 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ product.name }} - FreshCart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('products') }}">Products</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('products', category=product.category_id) }}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+    
+    <!-- Product Details -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" class="card-img-top" style="height: 400px; object-fit: cover;">
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <h1>{{ product.name }}</h1>
+            <p class="text-muted mb-3">{{ product.category.name }}</p>
+            
+            <div class="mb-3">
+                <h2 class="text-primary">₹{{ product.final_price }}</h2>
+                {% if product.discount_price %}
+                <span class="text-muted text-decoration-line-through">₹{{ product.price }}</span>
+                <span class="badge bg-danger ms-2">{{ ((product.price - product.discount_price) / product.price * 100)|int }}% OFF</span>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                <span class="stock-badge {% if product.stock == 0 %}stock-out{% elif product.stock < 10 %}stock-low{% else %}stock-in{% endif %}">
+                    {{ product.stock_status }}
+                </span>
+                <span class="delivery-time ms-2">
+                    <i class="fas fa-clock"></i> Delivery in 30-90 mins
+                </span>
+            </div>
+            
+            <div class="mb-4">
+                <h5>Description</h5>
+                <p>{{ product.description }}</p>
+            </div>
+            
+            <div class="mb-4">
+                <h5>Unit</h5>
+                <p>{{ product.unit }}</p>
+            </div>
+            
+            <div class="d-flex gap-3 mb-4">
+                {% if product.stock > 0 %}
+                <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-primary btn-lg flex-grow-1">
+                    <i class="fas fa-cart-plus"></i> Add to Cart
+                </a>
+                {% else %}
+                <button class="btn btn-secondary btn-lg flex-grow-1" disabled>
+                    <i class="fas fa-times"></i> Out of Stock
+                </button>
+                {% endif %}
+                
+                <button class="btn btn-outline-primary btn-lg" onclick="addToWishlist({{ product.id }})">
+                    <i class="far fa-heart"></i> Wishlist
+                </button>
+            </div>
+            
+            <!-- Quick Reorder -->
+            {% if current_user.is_authenticated %}
+            <div class="mb-4">
+                <button class="quick-reorder" onclick="quickReorder({{ product.id }})">
+                    <i class="fas fa-redo"></i> Quick Reorder
+                </button>
+            </div>
+            {% endif %}
+            
+            <!-- Product Info -->
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">Product Information</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><strong>Category:</strong> {{ product.category.name }}</li>
+                        <li class="mb-2"><strong>Unit:</strong> {{ product.unit }}</li>
+                        <li class="mb-2"><strong>Stock:</strong> {{ product.stock }} units</li>
+                        <li><strong>Added on:</strong> {{ product.created_at.strftime('%Y-%m-%d') }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Related Products -->
+    {% if related_products %}
+    <section class="py-5 mt-5">
+        <h3 class="mb-4">Related Products</h3>
+        <div class="row g-4">
+            {% for related in related_products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card product-card">
+                    <a href="{{ url_for('product_detail', product_id=related.id) }}" class="text-decoration-none">
+                        <img src="{{ related.image_url }}" alt="{{ related.name }}" class="card-img-top">
+                    </a>
+                    <button class="wishlist-btn" onclick="addToWishlist({{ related.id }})">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <div class="card-body">
+                        <a href="{{ url_for('product_detail', product_id=related.id) }}" class="text-decoration-none text-dark">
+                            <h5>{{ related.name }}</h5>
+                        </a>
+                        <p class="text-muted small mb-2">{{ related.unit }}</p>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="price">₹{{ related.final_price }}</span>
+                            {% if related.discount_price %}
+                            <span class="original-price">₹{{ related.price }}</span>
+                            <span class="discount">{{ ((related.price - related.discount_price) / related.price * 100)|int }}% OFF</span>
+                            {% endif %}
+                        </div>
+                        <div class="mb-2">
+                            <span class="stock-badge {% if related.stock == 0 %}stock-out{% elif related.stock < 10 %}stock-low{% else %}stock-in{% endif %}">
+                                {{ related.stock_status }}
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('add_to_cart', product_id=related.id) }}" class="btn btn-primary btn-sm flex-grow-1">
+                                <i class="fas fa-cart-plus"></i> Add
+                            </a>
+                            <a href="{{ url_for('product_detail', product_id=related.id) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToWishlist(productId) {
+    {% if current_user.is_authenticated %}
+    fetch(`/add_to_wishlist/${productId}`)
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            }
+        });
+    {% else %}
+    window.location.href = '/login';
+    {% endif %}
+}
+
+function quickReorder(productId) {
+    // Add product to cart and redirect to cart
+    fetch(`/add_to_cart/${productId}`)
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = '/cart';
+            } else {
+                window.location.href = '/cart';
+            }
+        });
+}
+</script>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

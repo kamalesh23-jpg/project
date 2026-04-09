@@ -1,0 +1,202 @@
+{% extends "layout.html" %}
+
+{% block title %}Checkout - FreshCart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Checkout</h1>
+    
+    <div class="row">
+        <!-- Checkout Form -->
+        <div class="col-lg-8">
+            <form method="POST" action="{{ url_for('checkout') }}">
+                <!-- Delivery Address -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title mb-4">
+                            <i class="fas fa-map-marker-alt text-primary"></i> Delivery Address
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" name="name" value="{{ user.username }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" name="phone" value="{{ user.phone or '' }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Delivery Address</label>
+                            <textarea class="form-control" name="address" rows="4" placeholder="Enter your complete delivery address" required>{{ user.address or '' }}</textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" name="city" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Pincode</label>
+                                <input type="text" class="form-control" name="pincode" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Method -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title mb-4">
+                            <i class="fas fa-credit-card text-primary"></i> Payment Method
+                        </h4>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="payment_method" id="cod" value="COD" checked>
+                            <label class="form-check-label" for="cod">
+                                <strong>Cash on Delivery (COD)</strong>
+                                <p class="text-muted small mb-0">Pay cash when your order is delivered</p>
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="payment_method" id="upi" value="UPI">
+                            <label class="form-check-label" for="upi">
+                                <strong>UPI Payment</strong>
+                                <p class="text-muted small mb-0">Pay using any UPI app (Google Pay, PhonePe, Paytm)</p>
+                            </label>
+                        </div>
+                        
+                        <!-- UPI Payment Simulation -->
+                        <div id="upiSection" class="d-none">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> This is a demo UPI payment. In production, this would redirect to your UPI app.
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">UPI ID</label>
+                                <input type="text" class="form-control" placeholder="yourname@upi">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Coupon Code -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title mb-3">
+                            <i class="fas fa-ticket-alt text-primary"></i> Apply Coupon
+                        </h4>
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="coupon_code" placeholder="Enter coupon code">
+                            <button type="button" class="btn btn-outline-primary" onclick="validateCoupon()">Validate</button>
+                        </div>
+                        <small class="text-muted">Try: FRESH10, SAVE50, WELCOME20</small>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="fas fa-check-circle"></i> Place Order
+                </button>
+            </form>
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Order Summary</h4>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span>₹{{ cart_totals.subtotal }}</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>GST (5%)</span>
+                        <span>₹{{ cart_totals.gst }}</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery Charge</span>
+                        <span>₹{{ cart_totals.delivery_charge }}</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Total</strong>
+                        <strong class="text-primary">₹{{ cart_totals.total }}</strong>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <i class="fas fa-truck"></i> Estimated Delivery: 30-90 minutes
+                    </div>
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-lock"></i> Your payment information is secure
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Show/hide UPI section based on payment method
+document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const upiSection = document.getElementById('upiSection');
+        if (this.value === 'UPI') {
+            upiSection.classList.remove('d-none');
+        } else {
+            upiSection.classList.add('d-none');
+        }
+    });
+});
+
+function validateCoupon() {
+    const couponCode = document.querySelector('input[name="coupon_code"]').value;
+    const subtotal = {{ cart_totals.subtotal }};
+    
+    if (!couponCode) {
+        alert('Please enter a coupon code');
+        return;
+    }
+    
+    fetch('/api/apply_coupon', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            code: couponCode,
+            subtotal: subtotal
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.valid) {
+            alert(`Coupon applied successfully! You saved ₹${data.discount.toFixed(2)}`);
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error validating coupon');
+    });
+}
+</script>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

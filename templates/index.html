@@ -1,0 +1,218 @@
+{% extends "layout.html" %}
+
+{% block title %}FreshCart - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1>Groceries delivered fresh & fast!</h1>
+                <p>Get your daily essentials delivered to your doorstep in minutes. Quality products, best prices, and super fast delivery.</p>
+                <a href="{{ url_for('products') }}" class="btn btn-light btn-lg">Shop Now <i class="fas fa-arrow-right ms-2"></i></a>
+            </div>
+            <div class="col-lg-6 text-center">
+                <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=600" alt="Fresh Groceries" class="img-fluid rounded" style="max-height: 400px;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Offer Banner -->
+<div class="container">
+    <div class="offer-banner">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h4><i class="fas fa-gift"></i> Special Offer: Use code FRESH10 for 10% OFF!</h4>
+                <p>Valid on orders above ₹500. Limited time offer!</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{{ url_for('products') }}" class="btn btn-light">Shop Now</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Shop by Category</h2>
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ url_for('products', category=category.id) }}" class="text-decoration-none">
+                    <div class="card category-card">
+                        <img src="{{ category.image_url }}" alt="{{ category.name }}" class="card-img-top">
+                        <div class="card-body">
+                            <h5>{{ category.name }}</h5>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Featured Products</h2>
+            <a href="{{ url_for('products') }}" class="btn btn-outline-primary">View All <i class="fas fa-arrow-right ms-2"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card product-card">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-decoration-none">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="card-img-top">
+                    </a>
+                    <button class="wishlist-btn" onclick="addToWishlist({{ product.id }})">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <div class="card-body">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-decoration-none text-dark">
+                            <h5>{{ product.name }}</h5>
+                        </a>
+                        <p class="text-muted small mb-2">{{ product.unit }}</p>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="price">₹{{ product.final_price }}</span>
+                            {% if product.discount_price %}
+                            <span class="original-price">₹{{ product.price }}</span>
+                            <span class="discount">{{ ((product.price - product.discount_price) / product.price * 100)|int }}% OFF</span>
+                            {% endif %}
+                        </div>
+                        <div class="mb-2">
+                            <span class="stock-badge {% if product.stock == 0 %}stock-out{% elif product.stock < 10 %}stock-low{% else %}stock-in{% endif %}">
+                                {{ product.stock_status }}
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-primary btn-sm flex-grow-1">
+                                <i class="fas fa-cart-plus"></i> Add
+                            </a>
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- AI Recommendations -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="mb-4"><i class="fas fa-magic text-primary"></i> Recommended for You</h2>
+        <div class="row g-4">
+            {% for product in recommendations %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card product-card">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-decoration-none">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="card-img-top">
+                    </a>
+                    <button class="wishlist-btn" onclick="addToWishlist({{ product.id }})">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <div class="card-body">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-decoration-none text-dark">
+                            <h5>{{ product.name }}</h5>
+                        </a>
+                        <p class="text-muted small mb-2">{{ product.unit }}</p>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="price">₹{{ product.final_price }}</span>
+                            {% if product.discount_price %}
+                            <span class="original-price">₹{{ product.price }}</span>
+                            <span class="discount">{{ ((product.price - product.discount_price) / product.price * 100)|int }}% OFF</span>
+                            {% endif %}
+                        </div>
+                        <div class="mb-2">
+                            <span class="stock-badge {% if product.stock == 0 %}stock-out{% elif product.stock < 10 %}stock-low{% else %}stock-in{% endif %}">
+                                {{ product.stock_status }}
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-primary btn-sm flex-grow-1">
+                                <i class="fas fa-cart-plus"></i> Add
+                            </a>
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose FreshCart?</h2>
+        <div class="row g-4">
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-shipping-fast fa-3x text-primary"></i>
+                </div>
+                <h5>Fast Delivery</h5>
+                <p class="text-muted">Get your groceries delivered in 30-90 minutes</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-leaf fa-3x text-success"></i>
+                </div>
+                <h5>Fresh Products</h5>
+                <p class="text-muted">100% fresh and quality guaranteed products</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-tags fa-3x text-warning"></i>
+                </div>
+                <h5>Best Prices</h5>
+                <p class="text-muted">Competitive prices with regular discounts</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-headset fa-3x text-info"></i>
+                </div>
+                <h5>24/7 Support</h5>
+                <p class="text-muted">Round the clock customer support</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Subscription CTA -->
+<section class="py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div class="container text-center">
+        <h2 class="mb-3">Subscribe & Save!</h2>
+        <p class="mb-4">Get up to 15% discount on daily, weekly, or monthly grocery subscriptions</p>
+        <a href="{{ url_for('subscriptions') }}" class="btn btn-light btn-lg">Explore Subscriptions <i class="fas fa-arrow-right ms-2"></i></a>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToWishlist(productId) {
+    {% if current_user.is_authenticated %}
+    fetch(`/add_to_wishlist/${productId}`)
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            }
+        });
+    {% else %}
+    window.location.href = '/login';
+    {% endif %}
+}
+</script>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

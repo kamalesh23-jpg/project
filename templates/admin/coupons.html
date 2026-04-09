@@ -1,0 +1,122 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin Coupons - FreshCart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Manage Coupons</h1>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCouponModal">
+            <i class="fas fa-plus"></i> Add Coupon
+        </button>
+    </div>
+    
+    <!-- Coupons Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Type</th>
+                            <th>Value</th>
+                            <th>Min Order</th>
+                            <th>Max Discount</th>
+                            <th>Usage</th>
+                            <th>Valid Until</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for coupon in coupons %}
+                        <tr>
+                            <td><strong>{{ coupon.code }}</strong></td>
+                            <td>{{ coupon.discount_type }}</td>
+                            <td>
+                                {% if coupon.discount_type == 'percentage' %}
+                                {{ coupon.discount_value }}%
+                                {% else %}
+                                ₹{{ coupon.discount_value }}
+                                {% endif %}
+                            </td>
+                            <td>₹{{ coupon.min_order_value }}</td>
+                            <td>
+                                {% if coupon.max_discount %}
+                                ₹{{ coupon.max_discount }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>{{ coupon.used_count }}/{{ coupon.usage_limit }}</td>
+                            <td>{{ coupon.valid_until.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                {% if coupon.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Coupon Modal -->
+<div class="modal fade" id="addCouponModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Coupon</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin_coupons') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Coupon Code</label>
+                        <input type="text" class="form-control" name="code" placeholder="e.g., FRESH10" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Discount Type</label>
+                        <select class="form-select" name="discount_type" required>
+                            <option value="percentage">Percentage (%)</option>
+                            <option value="fixed">Fixed Amount (₹)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Discount Value</label>
+                        <input type="number" class="form-control" name="discount_value" step="0.01" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Min Order Value (₹)</label>
+                            <input type="number" class="form-control" name="min_order_value" step="0.01" value="0">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Max Discount (₹)</label>
+                            <input type="number" class="form-control" name="max_discount" step="0.01">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Valid Until</label>
+                        <input type="date" class="form-control" name="valid_until" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Coupon</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

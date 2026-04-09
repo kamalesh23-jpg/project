@@ -1,0 +1,141 @@
+{% extends "layout.html" %}
+
+{% block title %}Subscriptions - FreshCart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Grocery Subscriptions</h1>
+    <p class="text-muted mb-5">Save time and money with our flexible subscription plans. Get your groceries delivered automatically!</p>
+    
+    <!-- Subscription Plans -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 border-primary">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-calendar-day fa-3x text-primary"></i>
+                    </div>
+                    <h3>Daily Essentials</h3>
+                    <p class="text-muted">Perfect for daily needs like milk, bread, eggs</p>
+                    <h2 class="text-primary mb-3">15% OFF</h2>
+                    <ul class="list-unstyled text-start mb-4">
+                        <li><i class="fas fa-check text-success"></i> Daily delivery</li>
+                        <li><i class="fas fa-check text-success"></i> Flexible time slots</li>
+                        <li><i class="fas fa-check text-success"></i> Pause anytime</li>
+                        <li><i class="fas fa-check text-success"></i> Free delivery</li>
+                    </ul>
+                    <a href="{{ url_for('create_subscription') }}" class="btn btn-primary w-100">Subscribe Now</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 border-success">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-calendar-week fa-3x text-success"></i>
+                    </div>
+                    <h3>Weekly Grocery</h3>
+                    <p class="text-muted">Ideal for weekly grocery shopping</p>
+                    <h2 class="text-success mb-3">12% OFF</h2>
+                    <ul class="list-unstyled text-start mb-4">
+                        <li><i class="fas fa-check text-success"></i> Weekly delivery</li>
+                        <li><i class="fas fa-check text-success"></i> Choose your day</li>
+                        <li><i class="fas fa-check text-success"></i> Pause anytime</li>
+                        <li><i class="fas fa-check text-success"></i> Free delivery</li>
+                    </ul>
+                    <a href="{{ url_for('create_subscription') }}" class="btn btn-success w-100">Subscribe Now</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 border-info">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-calendar-alt fa-3x text-info"></i>
+                    </div>
+                    <h3>Monthly Grocery</h3>
+                    <p class="text-muted">Best for bulk monthly purchases</p>
+                    <h2 class="text-info mb-3">10% OFF</h2>
+                    <ul class="list-unstyled text-start mb-4">
+                        <li><i class="fas fa-check text-success"></i> Monthly delivery</li>
+                        <li><i class="fas fa-check text-success"></i> Choose your date</li>
+                        <li><i class="fas fa-check text-success"></i> Pause anytime</li>
+                        <li><i class="fas fa-check text-success"></i> Free delivery</li>
+                    </ul>
+                    <a href="{{ url_for('create_subscription') }}" class="btn btn-info w-100">Subscribe Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Active Subscriptions -->
+    {% if user_subscriptions %}
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">My Subscriptions</h2>
+        </div>
+        
+        {% for subscription in user_subscriptions %}
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h4>{{ subscription.name }}</h4>
+                            <span class="badge {% if subscription.status == 'Active' %}bg-success{% elif subscription.status == 'Paused' %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ subscription.status }}
+                            </span>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="text-primary">₹{{ subscription.total_amount }}</h5>
+                            <small class="text-muted">{{ subscription.discount_percentage }}% discount applied</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p class="mb-1"><strong>Plan:</strong> {{ subscription.plan_type }}</p>
+                        <p class="mb-1"><strong>Frequency:</strong> {{ subscription.frequency }}</p>
+                        <p class="mb-1"><strong>Time Slot:</strong> {{ subscription.delivery_time_slot or 'Not specified' }}</p>
+                        <p class="mb-0"><strong>Next Delivery:</strong> {{ subscription.next_delivery_date.strftime('%Y-%m-%d') if subscription.next_delivery_date else 'N/A' }}</p>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        {% if subscription.status == 'Active' %}
+                        <a href="{{ url_for('manage_subscription', subscription_id=subscription.id, action='pause') }}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-pause"></i> Pause
+                        </a>
+                        {% elif subscription.status == 'Paused' %}
+                        <a href="{{ url_for('manage_subscription', subscription_id=subscription.id, action='resume') }}" class="btn btn-success btn-sm">
+                            <i class="fas fa-play"></i> Resume
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('manage_subscription', subscription_id=subscription.id, action='cancel') }}" class="btn btn-danger btn-sm">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Custom Subscription CTA -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body text-center py-5">
+                    <h3>Create Custom Subscription</h3>
+                    <p class="text-muted mb-4">Build your own subscription with products you need</p>
+                    <a href="{{ url_for('create_subscription') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus"></i> Create Custom Subscription
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
